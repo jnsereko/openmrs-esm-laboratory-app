@@ -6,7 +6,6 @@ import {
   Layer,
   OverflowMenu,
   OverflowMenuItem,
-  Pagination,
   Table,
   TableBody,
   TableCell,
@@ -25,6 +24,7 @@ import {
 } from '@carbon/react';
 import { useTranslation } from 'react-i18next';
 import { ExtensionSlot, formatDate, parseDate, showModal, useConfig, usePagination } from '@openmrs/esm-framework';
+import TranslatedPagination from '../translated-pagination.component';
 import { OrdersDateRangePicker } from './orders-date-range-picker.component';
 import ListOrderDetails from './list-order-details.component';
 import { useLabOrders } from '../../laboratory.resource';
@@ -350,7 +350,7 @@ const OrdersDataTable: React.FC<OrdersDataTableProps> = (props) => {
                 </div>
               ) : null}
               {rows.length > 0 && (
-                <Pagination
+                <TranslatedPagination
                   forwardText={t('nextPage', 'Next page')}
                   backwardText={t('previousPage', 'Previous page')}
                   page={currentPage}
