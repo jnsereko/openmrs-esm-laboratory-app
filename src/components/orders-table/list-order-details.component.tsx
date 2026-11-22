@@ -4,13 +4,14 @@ import type { ReactNode } from 'react';
 import {
   Accordion,
   AccordionItem,
+  Button,
   StructuredListBody,
   StructuredListCell,
   StructuredListRow,
   StructuredListWrapper,
   Tag,
 } from '@carbon/react';
-import { ExtensionSlot, formatDate, parseDate } from '@openmrs/esm-framework';
+import { ExtensionSlot, formatDate, parseDate, showModal } from '@openmrs/esm-framework';
 import { urgencyTagType, formatUrgencyLabel, formatFulfillerStatusLabel } from '../../utils';
 import { type GroupedOrders } from '../../types';
 import styles from './list-order-details.scss';
@@ -39,6 +40,18 @@ const OrderDetailRow = ({ label, value }: OrderDetailsRowProps) => {
 const ListOrderDetails: React.FC<ListOrdersDetailsProps> = ({ groupedOrders }) => {
   const { t } = useTranslation();
   const originalOrders = groupedOrders?.originalOrders ?? [];
+
+  // Each completed test opens on its own, with only that order in the modal. The table's row action passes all
+  // the patient's completed tests to a modal that preselects the first one, which is the one it opens unless
+  // another is chosen.
+  const handleEditResults = (order: (typeof originalOrders)[number]) => {
+    const dispose = showModal('edit-lab-results-modal', {
+      orders: [order],
+      closeModal: () => dispose(),
+      patient: order.patient,
+      workspaceName: 'lab-app-test-results-form-workspace',
+    });
+  };
 
   const getOrderReason = (order: (typeof originalOrders)[number]) => {
     if (order?.orderReason) {
@@ -121,6 +134,12 @@ const ListOrderDetails: React.FC<ListOrdersDetailsProps> = ({ groupedOrders }) =
                   <ExtensionSlot state={{ order: order }} name="add-lab-order-details-slot" />
                 </div>
               </>
+            ) : order.fulfillerStatus === 'COMPLETED' ? (
+              <div className={styles.testsOrderedActions}>
+                <Button kind="tertiary" size="sm" onClick={() => handleEditResults(order)}>
+                  {t('editResults', 'Edit results')}
+                </Button>
+              </div>
             ) : order.fulfillerStatus === 'IN_PROGRESS' ? (
               <>
                 <div className={styles.testsOrderedActions}>
